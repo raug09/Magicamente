@@ -98,6 +98,7 @@ function ProfileForm({ user }: { user: User }) {
               <TagsInput
                 label="Formación"
                 description="Escribe y pulsa Enter para añadir cada título o especialidad"
+                placeholder="Añade un título y pulsa Enter"
                 maxTags={30}
                 value={studies}
                 onChange={setStudies}

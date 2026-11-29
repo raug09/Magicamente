@@ -68,8 +68,10 @@ test('perfil del psicólogo: guarda la presentación y la formación', async ({ 
 
   const description = `Acompaño procesos de ansiedad. (${Date.now()})`;
   await page.getByLabel('Presentación').fill(description);
-  await page.getByLabel('Formación').fill('Terapia de pareja');
-  await page.getByLabel('Formación').press('Enter');
+  // El campo de etiquetas tiene un input oculto con la misma etiqueta: se busca por su texto de ayuda.
+  const studies = page.getByPlaceholder('Añade un título y pulsa Enter');
+  await studies.fill('Terapia de pareja');
+  await studies.press('Enter');
   await page.getByRole('button', { name: 'Guardar cambios' }).click();
   await expect(page.getByText('Perfil guardado')).toBeVisible();
 
