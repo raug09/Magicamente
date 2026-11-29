@@ -47,7 +47,7 @@ test('paciente: busca, reserva una cita y la cancela', async ({ page }) => {
   await expect(page.getByText('Cita reservada')).toBeVisible();
 
   // Aparece en mis citas como pendiente y se puede cancelar.
-  await page.getByRole('link', { name: 'Mis citas' }).click();
+  await page.getByRole('link', { name: 'Citas' }).click();
   await expect(page.getByText('Pendiente', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Cancelar' }).click();
   await expect(page.getByText('Cita cancelada')).toBeVisible();
@@ -100,7 +100,7 @@ test('las contraseñas que no coinciden se avisan antes de enviar', async ({ pag
 test('cambiar email: con contraseña incorrecta muestra error; con la correcta pide confirmación', async ({ page }) => {
   await login(page, PATIENT_EMAIL, PASSWORD);
   await expect(page).toHaveURL(/\/psicologos$/);
-  await page.getByRole('link', { name: 'Mi cuenta' }).click();
+  await page.getByRole('link', { name: 'Cuenta' }).click();
 
   await page.getByLabel('Nuevo email').fill(`cambio.${Date.now()}@example.com`);
   await page.getByLabel('Contraseña actual').fill('clave-equivocada-123');
@@ -115,7 +115,7 @@ test('cambiar email: con contraseña incorrecta muestra error; con la correcta p
 test('mi cuenta: muestra la sesión actual y permite cerrar todas las sesiones', async ({ page }) => {
   await login(page, PATIENT_EMAIL, PASSWORD);
   await expect(page).toHaveURL(/\/psicologos$/);
-  await page.getByRole('link', { name: 'Mi cuenta' }).click();
+  await page.getByRole('link', { name: 'Cuenta' }).click();
   await expect(page.getByText('Esta sesión')).toBeVisible();
 
   await page.getByRole('button', { name: 'Cerrar todas' }).click();

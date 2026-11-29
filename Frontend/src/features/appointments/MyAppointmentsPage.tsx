@@ -16,10 +16,10 @@ const STATE_LABEL: Record<string, { label: string; color: string }> = {
   cancelada: { label: 'Cancelada', color: 'gray' },
 };
 
-/** Nombre de la otra persona: el psicólogo para el paciente (el backend lo envía como objeto). */
-const otherPartyName = (appointment: MyAppointment): string => {
-  const psychologist = appointment.psychologistId;
-  return typeof psychologist === 'object' && psychologist !== null ? psychologist.name : '—';
+/** Nombre de la otra persona: el psicólogo para el paciente y el paciente para el psicólogo (el backend lo envía como objeto). */
+const otherPartyName = (appointment: MyAppointment, role?: string): string => {
+  const other = role === 'psicologo' ? appointment.patientId : appointment.psychologistId;
+  return typeof other === 'object' && other !== null ? other.name : '—';
 };
 
 export function MyAppointmentsPage() {
@@ -45,23 +45,42 @@ export function MyAppointmentsPage() {
     },
   });
 
+  // Solo el psicólogo de la cita, y una vez pasada la hora.
+  const complete = useMutation({
+    mutationFn: (id: string) => request(`/api/appointments/appointment/update/${id}`, { method: 'PATCH', body: { state: 'completada' } }),
+    onSuccess: () => {
+      notifications.show({ color: 'teal', message: 'Cita marcada como completada.' });
+      queryClient.invalidateQueries({ queryKey: ['appointments'] });
+    },
+    onError: (err) => {
+      notifications.show({ color: 'red', message: err instanceof Error ? err.message : 'No se pudo actualizar.' });
+    },
+  });
+
+  const isPsychologist = user?.role === 'psicologo';
+
   return (
     <Stack>
       <Title order={2}>Mis citas</Title>
       <ErrorAlert error={query.error} />
       {query.isPending && <Loader />}
       {query.data && query.data.items.length === 0 && (
-        <Text c="dimmed">Aún no tienes citas. Busca un psicólogo para reservar la primera.</Text>
+        <Text c="dimmed">
+          {isPsychologist
+            ? 'Aún no tienes citas. Aparecerán aquí cuando un paciente reserve uno de tus horarios.'
+            : 'Aún no tienes citas. Busca un psicólogo para reservar la primera.'}
+        </Text>
       )}
 
       {query.data?.items.map((appointment) => {
         const state = STATE_LABEL[appointment.state] ?? { label: appointment.state, color: 'gray' };
         const canCancel = appointment.state === 'pendiente' && !hasStarted(appointment.time);
+        const canComplete = isPsychologist && appointment.state === 'pendiente' && hasStarted(appointment.time);
         return (
           <Card key={appointment._id} withBorder radius="md" padding="lg">
             <Group justify="space-between" align="center">
               <Stack gap={4}>
-                <Text fw={600}>{otherPartyName(appointment)}</Text>
+                <Text fw={600}>{otherPartyName(appointment, user?.role)}</Text>
                 <Text size="sm">
                   {formatDay(appointment.time, timeZone)} · {formatTime(appointment.time, timeZone)}
                 </Text>
@@ -69,6 +88,15 @@ export function MyAppointmentsPage() {
                   {state.label}
                 </Badge>
               </Stack>
+              {canComplete && (
+                <Button
+                  variant="light"
+                  loading={complete.isPending && complete.variables === appointment._id}
+                  onClick={() => complete.mutate(appointment._id)}
+                >
+                  Marcar como completada
+                </Button>
+              )}
               {canCancel && (
                 <Button
                   variant="outline"

@@ -16,13 +16,15 @@ export const E2E_PASSWORD = 'secreto123';
 export const E2E_PATIENT_EMAIL = 'paciente.e2e@example.com';
 export const E2E_PSYCHOLOGIST_EMAIL = 'psicologo.e2e@example.com';
 export const E2E_PSYCHOLOGIST_NAME = 'Ana E2E Pérez';
+/** Psicólogo sin aprobar: para comprobar que la agenda lo avisa y no deja publicar. */
+export const E2E_PENDING_PSYCHOLOGIST_EMAIL = 'psicologo.pendiente.e2e@example.com';
 /** Día de las franjas de prueba (calendario del psicólogo, zona America/Bogota). */
 export const E2E_DAY = '2030-01-14';
 export const E2E_HOURS = ['10:00', '15:00'];
 
 const seed = async (): Promise<void> => {
   await mongoose.connect(getMongoUri());
-  const emails = [E2E_PATIENT_EMAIL, E2E_PSYCHOLOGIST_EMAIL];
+  const emails = [E2E_PATIENT_EMAIL, E2E_PSYCHOLOGIST_EMAIL, E2E_PENDING_PSYCHOLOGIST_EMAIL];
   const old = await User.find({ email: { $in: emails } }).select('_id');
   const ids = old.map((user) => user._id);
   await Appointment.deleteMany({ $or: [{ patientId: { $in: ids } }, { psychologistId: { $in: ids } }] });
@@ -49,6 +51,16 @@ const seed = async (): Promise<void> => {
     emailVerified: true,
     verificationStatus: 'aprobado',
     approved: true,
+  });
+  await User.create({
+    name: 'Pablo E2E Pendiente',
+    email: E2E_PENDING_PSYCHOLOGIST_EMAIL,
+    password,
+    role: 'psicologo',
+    timezone: 'America/Bogota',
+    emailVerified: true,
+    verificationStatus: 'pendiente',
+    approved: false,
   });
   for (const hour of E2E_HOURS) {
     await Schedule.create({

@@ -77,6 +77,31 @@ En Render, añade o corrige y vuelve a desplegar:
 
 El registro público no permite crear administradores. Regístrate desde la web, confirma el correo y, en Atlas (**Browse Collections → `magicamente` → `users`**), edita tu usuario y cambia `role` a `administrador`. Vuelve a iniciar sesión. Más detalle en el [manual](05-manual-de-uso.md#crear-el-primer-administrador).
 
+**Aprobar un psicólogo para pruebas** (mientras no exista el panel de administración): en Atlas, en su documento de `users`, pon `verificationStatus: "aprobado"` y `approved: true`. Esto se salta la revisión de documentos: úsalo solo con cuentas de prueba.
+
+## 6. Correos (Resend con tu dominio)
+
+Resend solo envía desde un dominio verificado. Sin eso, **el registro parece funcionar pero no llega ningún correo** (el backend lo anota en el log como `Error al enviar…` con «domain is not verified»).
+
+1. En Resend → **Domains → Add Domain**, `magicamente.online`.
+2. Copia los registros de **Domain Verification** (DKIM) y **Enable Sending** (MX y TXT de `send`) con el botón de copiar (en pantalla salen cortados con `[…]`).
+3. En el DNS del dominio (GoDaddy: **Mis productos → Dominios → DNS → Agregar**) crea cada uno con el mismo tipo, el nombre corto (`resend._domainkey`, `send`) y el valor completo. TTL por defecto.
+4. **No toques los registros que ya existen** (NS, SOA, A, CNAME). Si ya hay un `_dmarc`, no añadas otro: solo puede haber uno.
+5. **Enable Receiving** (un MX en `@`) es opcional y solo sirve para recibir correos en Resend: no lo añadas si no lo necesitas.
+6. Cuando Resend marque los registros como **Verified**, pon en Render `EMAIL_FROM` = `Soporte <support@magicamente.online>`.
+
+Para probar antes de verificar: `EMAIL_FROM` = `Magicamente <onboarding@resend.dev>` solo envía al correo de tu propia cuenta de Resend.
+
+## Problemas que nos encontramos (y su solución)
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| Render: `bad auth : authentication failed` | Usuario o contraseña de `MONGO_URI` no coinciden con Atlas | Cambia la contraseña del usuario en Atlas (solo letras y números) y reescribe `MONGO_URI`. El log incluye un diagnóstico de la dirección **sin la contraseña** (usuario, servidor, base, longitud) |
+| Atlas da la dirección sin nombre de base ni `?` | Formato corto de Atlas | Añade al final `magicamente_pruebas?retryWrites=true&w=majority` |
+| Cloudflare: `root directory not found` | El formulario de creación usa la rama principal | Configuración → Compilaciones → Rama de producción, y reintenta |
+| Cloudflare: `Invalid _redirects configuration… Infinite loop` | Un `_redirects` con `/* /index.html 200` | No usarlo: `wrangler.jsonc` ya sirve la app con `single-page-application` |
+| El registro dice «revisa tu correo» pero no llega | Dominio no verificado en Resend | Ver §6. Desde el login, «Reenviar correo de confirmación» permite reintentar |
+
 ## Comprobación final
 
 - [ ] `https://<api>/health` responde `ok` y `db: up`.

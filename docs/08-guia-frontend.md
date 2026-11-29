@@ -13,7 +13,9 @@ El frontend vive en **`Frontend/`** (este mismo repositorio, un solo CI). Hoy ex
 
 Fase 2 (también): recuperar contraseña, restablecerla con el enlace del correo, cambiar email (con confirmación por correo), y mi cuenta con las sesiones abiertas (cerrar una o todas).
 
-Todavía **no** están: perfil y zona horaria, la agenda del psicólogo, la verificación con subida de documentos y el panel de administración. Son las siguientes fases (ver §9).
+Fase 3 (también): **agenda del psicólogo** (`/agenda`: publicar franjas sueltas o repetidas cada semana, filtrar libres y reservadas, mover y borrar las libres; aviso si la cuenta no está aprobada), **perfil** (`/perfil`: nombre, zona horaria y, para psicólogos, presentación, formación y estado de la verificación con el motivo del rechazo), y en **mis citas** el psicólogo ve el nombre del paciente y puede marcar la cita como completada cuando ya pasó la hora. El menú y la página de inicio dependen del rol.
+
+Todavía **no** están: la subida de documentos de verificación y el panel de administración. Son las siguientes fases (ver §9).
 
 ### Decisiones tomadas
 
@@ -392,8 +394,8 @@ npm install && npm run dev             # http://localhost:3000
 - [x] Pruebas unitarias y job de CI (`.github/workflows/frontend.yml`), que además comprueba que los tipos de la API no se han quedado viejos.
 - [x] Fase 2: recuperar contraseña (`/recuperar`, y `/reset-password` lee `token` de la URL), cambiar email (`/confirm-email-change`), mi cuenta con sesiones abiertas (`/cuenta`).
 - [x] Rutas de los correos alineadas con el backend: `/verify-email`, `/reset-password`, `/confirm-email-change`.
-- [ ] Fase 3: perfil con selector de zona horaria; agenda del psicólogo (crear, repetir, mover, borrar).
-- [ ] Rutas que el backend ya envía en correos y que el frontend aún no tiene: `/agenda` (aprobación del psicólogo) y `/perfil` (rechazo con motivo).
+- [x] Fase 3: perfil con selector de zona horaria; agenda del psicólogo (crear, repetir, mover, borrar); citas del psicólogo con «marcar como completada».
+- [x] Rutas de los correos de aprobación y rechazo: `/agenda` y `/perfil`.
 - [ ] Fase 4: verificación del psicólogo (estado, motivo de rechazo, subida de documentos).
 - [ ] Fase 5: panel de administrador (usuarios, revisión de documentos).
 - [x] Pruebas de extremo a extremo con Playwright contra el backend real (job `e2e` en CI).

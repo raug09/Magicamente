@@ -35,3 +35,6 @@ export const browserTimeZone = (): string => {
     return 'UTC';
   }
 };
+
+/** Hoy en la zona indicada, como "YYYY-MM-DD" (para los campos de fecha y el filtro `from`). */
+export const todayIn = (timeZone: string, now = new Date()): string => dayKey(now.toISOString(), timeZone);

@@ -20,17 +20,29 @@ export function Layout({ children }: { children: ReactNode }) {
             <Anchor component={Link} to="/" fw={700} c="dark" underline="never">
               Magicamente
             </Anchor>
-            <Group gap="md">
+            <Group gap="sm" wrap="wrap" justify="flex-end">
               {user ? (
                 <>
-                  <Anchor component={Link} to="/psicologos">
-                    Psicólogos
-                  </Anchor>
-                  <Anchor component={Link} to="/citas">
-                    Mis citas
+                  {/* El menú cambia según el rol: el psicólogo trabaja con su agenda; el paciente busca psicólogos. */}
+                  {user.role === 'psicologo' ? (
+                    <Anchor component={Link} to="/agenda">
+                      Agenda
+                    </Anchor>
+                  ) : (
+                    <Anchor component={Link} to="/psicologos">
+                      Psicólogos
+                    </Anchor>
+                  )}
+                  {user.role !== 'administrador' && (
+                    <Anchor component={Link} to="/citas">
+                      Citas
+                    </Anchor>
+                  )}
+                  <Anchor component={Link} to="/perfil">
+                    Perfil
                   </Anchor>
                   <Anchor component={Link} to="/cuenta">
-                    Mi cuenta
+                    Cuenta
                   </Anchor>
                   <Text size="sm" c="dimmed" visibleFrom="sm">
                     {user.name}

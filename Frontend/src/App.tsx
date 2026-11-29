@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { useAuth } from './auth/AuthProvider';
 import { Layout } from './components/Layout';
 import { RequireAuth } from './auth/RequireAuth';
 import { LoginPage } from './features/auth/LoginPage';
@@ -11,12 +12,22 @@ import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from './features/auth/ResetPasswordPage';
 import { ConfirmEmailChangePage } from './features/auth/ConfirmEmailChangePage';
 import { AccountPage } from './features/account/AccountPage';
+import { AgendaPage } from './features/schedule/AgendaPage';
+import { ProfilePage } from './features/profile/ProfilePage';
+
+/** Página de inicio según el rol: el psicólogo va a su agenda; el resto, al listado de psicólogos. */
+function Home() {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (!user) return <Navigate to="/entrar" replace />;
+  return <Navigate to={user.role === 'psicologo' ? '/agenda' : '/psicologos'} replace />;
+}
 
 export function App() {
   return (
     <Layout>
       <Routes>
-        <Route path="/" element={<Navigate to="/psicologos" replace />} />
+        <Route path="/" element={<Home />} />
         <Route path="/entrar" element={<LoginPage />} />
         <Route path="/registro" element={<RegisterPage />} />
         {/* Rutas que usan los enlaces de los correos del backend (ver Backend/src/services/authService.ts). */}
@@ -56,7 +67,24 @@ export function App() {
             </RequireAuth>
           }
         />
-        <Route path="*" element={<Navigate to="/psicologos" replace />} />
+        {/* /agenda y /perfil también son destinos de los correos de aprobación y rechazo del psicólogo. */}
+        <Route
+          path="/agenda"
+          element={
+            <RequireAuth>
+              <AgendaPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/perfil"
+          element={
+            <RequireAuth>
+              <ProfilePage />
+            </RequireAuth>
+          }
+        />
+        <Route path="*" element={<Home />} />
       </Routes>
     </Layout>
   );
