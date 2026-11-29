@@ -56,14 +56,14 @@ test('psicólogo pendiente: la agenda lo avisa y no deja publicar', async ({ pag
   await expect(page.getByText('Tu cuenta aún no está aprobada')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Publicar', exact: true })).toBeDisabled();
 
-  await page.getByRole('link', { name: 'Perfil' }).click();
+  await page.getByRole('link', { name: 'Perfil', exact: true }).click();
   await expect(page.getByText('Pendiente de revisión')).toBeVisible();
 });
 
 test('perfil del psicólogo: guarda la presentación y la formación', async ({ page }) => {
   await login(page, PSYCHOLOGIST_EMAIL);
   await expect(page).toHaveURL(/\/agenda$/);
-  await page.getByRole('link', { name: 'Perfil' }).click();
+  await page.getByRole('link', { name: 'Perfil', exact: true }).click();
   await expect(page.getByText('Aprobada')).toBeVisible();
 
   const description = `Acompaño procesos de ansiedad. (${Date.now()})`;
@@ -82,6 +82,6 @@ test('perfil del psicólogo: guarda la presentación y la formación', async ({ 
 test('mis citas del psicólogo carga su lista', async ({ page }) => {
   await login(page, PSYCHOLOGIST_EMAIL);
   await expect(page).toHaveURL(/\/agenda$/);
-  await page.getByRole('link', { name: 'Citas' }).click();
+  await page.getByRole('link', { name: 'Citas', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Mis citas' })).toBeVisible();
 });

@@ -33,7 +33,7 @@ describe('describeMongoUri', () => {
   });
 
   it('detecta espacios, falta de base de datos y valores vacíos', () => {
-    expect(describeMongoUri(' mongodb+srv://user:clave123@cluster0.abc12.mongodb.net/db').problems.join(' ')).toContain('espacios');
+    expect(describeMongoUri('mongodb+srv://user:clave123@cluster0.abc12.mongodb.net/db ').problems.join(' ')).toContain('espacios');
     expect(describeMongoUri('mongodb+srv://user:clave123@cluster0.abc12.mongodb.net/?retryWrites=true').problems.join(' ')).toContain(
       'base de datos'
     );

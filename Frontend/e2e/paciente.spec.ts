@@ -47,7 +47,7 @@ test('paciente: busca, reserva una cita y la cancela', async ({ page }) => {
   await expect(page.getByText('Cita reservada')).toBeVisible();
 
   // Aparece en mis citas como pendiente y se puede cancelar.
-  await page.getByRole('link', { name: 'Citas' }).click();
+  await page.getByRole('link', { name: 'Citas', exact: true }).click();
   await expect(page.getByText('Pendiente', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Cancelar' }).click();
   await expect(page.getByText('Cita cancelada')).toBeVisible();
@@ -71,6 +71,9 @@ test('recuperar contraseña: pide el enlace sin revelar si la cuenta existe', as
   await page.goto('/entrar');
   await page.getByRole('link', { name: '¿Olvidaste tu contraseña?' }).click();
   await expect(page).toHaveURL(/\/recuperar$/);
+  // La URL cambia un instante antes de que se pinte la página nueva: esperar al título evita
+  // escribir en el formulario de «Entrar», que todavía estaría en pantalla.
+  await expect(page.getByRole('heading', { name: 'Recuperar contraseña' })).toBeVisible();
   await page.getByLabel('Email').fill('no-existe.e2e@example.com');
   // Esperamos la respuesta real del servidor (así un fallo muestra el estado, no un timeout genérico).
   const [response] = await Promise.all([
@@ -100,7 +103,7 @@ test('las contraseñas que no coinciden se avisan antes de enviar', async ({ pag
 test('cambiar email: con contraseña incorrecta muestra error; con la correcta pide confirmación', async ({ page }) => {
   await login(page, PATIENT_EMAIL, PASSWORD);
   await expect(page).toHaveURL(/\/psicologos$/);
-  await page.getByRole('link', { name: 'Cuenta' }).click();
+  await page.getByRole('link', { name: 'Cuenta', exact: true }).click();
 
   await page.getByLabel('Nuevo email').fill(`cambio.${Date.now()}@example.com`);
   await page.getByLabel('Contraseña actual').fill('clave-equivocada-123');
@@ -115,7 +118,7 @@ test('cambiar email: con contraseña incorrecta muestra error; con la correcta p
 test('mi cuenta: muestra la sesión actual y permite cerrar todas las sesiones', async ({ page }) => {
   await login(page, PATIENT_EMAIL, PASSWORD);
   await expect(page).toHaveURL(/\/psicologos$/);
-  await page.getByRole('link', { name: 'Cuenta' }).click();
+  await page.getByRole('link', { name: 'Cuenta', exact: true }).click();
   await expect(page.getByText('Esta sesión')).toBeVisible();
 
   await page.getByRole('button', { name: 'Cerrar todas' }).click();
