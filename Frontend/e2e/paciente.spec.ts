@@ -122,3 +122,22 @@ test('mi cuenta: muestra la sesión actual y permite cerrar todas las sesiones',
   await expect(page).toHaveURL(/\/entrar$/);
   expect(await page.evaluate(() => sessionStorage.getItem('magicamente.token'))).toBeNull();
 });
+
+test('cuenta sin confirmar: el login lo explica y permite reenviar el correo', async ({ page }) => {
+  const email = `sinconfirmar.${Date.now()}@example.com`;
+  await page.goto('/registro');
+  await page.getByLabel('Nombre').fill('Sin Confirmar');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear cuenta' }).click();
+  await expect(page.getByRole('alert')).toContainText('Revisa tu correo');
+
+  await login(page, email, PASSWORD);
+  await expect(page.getByRole('alert')).toContainText('confirmar tu email');
+  const [response] = await Promise.all([
+    page.waitForResponse((r) => r.url().includes('/api/auth/resend-verification')),
+    page.getByRole('button', { name: 'Reenviar correo de confirmación' }).click(),
+  ]);
+  expect(response.status()).toBe(200);
+  await expect(page.getByText('recibirás un nuevo enlace')).toBeVisible();
+});

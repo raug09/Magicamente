@@ -34,9 +34,11 @@ export const sendEmail = async <T extends EmailTemplateName>(
     return null;
   }
 
+  logger.info({ plantilla: templateName }, 'Email: enviando'); // sin la dirección: son datos personales
   const { data, error } = await resend.emails.send({ from: getEmailFrom(), to, subject, html, text });
   if (error) {
     throw new Error(`No se pudo enviar el email: ${error.message}`);
   }
+  logger.info({ plantilla: templateName, resendId: data?.id }, 'Email: enviado a Resend');
   return data;
 };
